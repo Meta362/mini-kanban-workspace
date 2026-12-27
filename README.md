@@ -2,6 +2,9 @@
 
 [![CI](https://github.com/Meta362/mini-kanban-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/Meta362/mini-kanban-workspace/actions/workflows/ci.yml)
 
+- **Live App (Production):** https://mini-kanban-workspace.vercel.app
+- **Instant Sandbox (No Sign-Up):** https://mini-kanban-workspace.vercel.app/demo
+
 A minimal, production-quality **Trello / Linear-style Kanban Workspace** built with **$0 open-source and free-tier** tools (Next.js App Router, TypeScript, Tailwind CSS, Drizzle ORM, Supabase Auth + PostgreSQL RLS, and Vercel Hobby).
 
 - **Try Demo Workspace (No Sign-Up Required):** Launch `/demo` from the landing page to test drag-and-drop, URL-synced filters, keyboard shortcuts (`C`, `/`, `Esc`), task detail editing, comments CRUD, and live RBAC role switching (`owner`, `admin`, `member`, `viewer`) persisted in `localStorage`.
@@ -126,7 +129,7 @@ npm run db:seed
 
 Options:
 
-- `npm run db:seed -- --reset` — delete the existing `acme-product` workspace and re-seed cleanly
+- `npm run db:seed -- --reset` — delete the existing `phnom-penh-digital` workspace and re-seed cleanly
 - `npm run db:seed -- --owner=<user-uuid>` — assign ownership to a specific `auth.users` UUID
 - `SEED_OWNER_EMAIL` / `SEED_OWNER_USER_ID` — optional env vars in `.env.local` to target a specific owner
 - `npm run db:seed -- --help` — show CLI usage
@@ -180,7 +183,7 @@ Deploy the full-stack app for **$0/month** on free tiers (no billing required):
      - `DATABASE_URL`
    - Click **Deploy**.
 5. **Post-Deploy Seed (Optional)**
-   - Sign up on your deployed site, then run `npm run db:seed` locally against your production `DATABASE_URL` to populate the `Acme Product` workspace.
+   - Sign up on your deployed site, then run `npm run db:seed` locally against your production `DATABASE_URL` to populate the `Phnom Penh Digital` workspace.
 6. **Free-Tier Notes**
    - Supabase free-tier projects pause after 7 days of inactivity (wake them from the Supabase dashboard).
    - `/demo` runs 100% in the browser via `localStorage`, so portfolio visitors can test the Kanban board immediately even if your Supabase free-tier project is sleeping.
