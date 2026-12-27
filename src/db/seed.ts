@@ -52,7 +52,7 @@ function printUsage(): void {
       "",
       "Options:",
       "  --help, -h         Show this help message and exit",
-      "  --reset            Delete existing 'acme-product' demo workspace before re-seeding",
+      "  --reset            Delete existing 'phnom-penh-digital' demo workspace before re-seeding",
       "  --owner=<uuid>     Explicit Supabase auth.users UUID to own the demo workspace",
       "",
       "Environment variables (loaded from .env.local / .env):",

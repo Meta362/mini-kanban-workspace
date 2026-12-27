@@ -1,19 +1,29 @@
 import { createDemoWorkspaceState, type DemoWorkspaceState } from "@/lib/demo/seed-data";
+import { DEFAULT_LOCALE, type Locale } from "@/lib/i18n/types";
 
-export const DEMO_STORAGE_KEY = "mini-kanban-demo-v1";
+export const DEMO_STORAGE_KEY = "mini-kanban-demo-v2";
 
 export interface DemoStoreSnapshot {
   state: DemoWorkspaceState;
   revision: number;
 }
 
-const SERVER_SNAPSHOT: DemoStoreSnapshot = {
-  state: createDemoWorkspaceState(),
+const SERVER_SNAPSHOT_KM: DemoStoreSnapshot = {
+  state: createDemoWorkspaceState("km"),
+  revision: 0,
+};
+
+const SERVER_SNAPSHOT_EN: DemoStoreSnapshot = {
+  state: createDemoWorkspaceState("en"),
   revision: 0,
 };
 
 let clientSnapshot: DemoStoreSnapshot | null = null;
 const listeners = new Set<() => void>();
+
+function getServerSnapshotForLocale(locale: Locale): DemoStoreSnapshot {
+  return locale === "en" ? SERVER_SNAPSHOT_EN : SERVER_SNAPSHOT_KM;
+}
 
 function isValidDemoWorkspaceState(value: unknown): value is DemoWorkspaceState {
   if (!value || typeof value !== "object") {
@@ -95,10 +105,16 @@ function notifyListeners(): void {
   }
 }
 
-function ensureClientSnapshot(): DemoStoreSnapshot {
+function ensureClientSnapshot(locale: Locale = DEFAULT_LOCALE): DemoStoreSnapshot {
   if (!clientSnapshot) {
     const loaded = loadDemoWorkspaceState();
-    clientSnapshot = loaded ? { state: loaded, revision: 1 } : SERVER_SNAPSHOT;
+    clientSnapshot = loaded ? { state: loaded, revision: 1 } : getServerSnapshotForLocale(locale);
+  } else if (clientSnapshot.revision === 0) {
+    // No persisted user edits yet: follow the active locale snapshot cleanly.
+    const expected = getServerSnapshotForLocale(locale);
+    if (clientSnapshot !== expected) {
+      clientSnapshot = expected;
+    }
   }
   return clientSnapshot;
 }
@@ -106,15 +122,15 @@ function ensureClientSnapshot(): DemoStoreSnapshot {
 /**
  * Stable server snapshot for useSyncExternalStore SSR hydration.
  */
-export function getDemoServerSnapshot(): DemoStoreSnapshot {
-  return SERVER_SNAPSHOT;
+export function getDemoServerSnapshot(locale: Locale = DEFAULT_LOCALE): DemoStoreSnapshot {
+  return getServerSnapshotForLocale(locale);
 }
 
 /**
  * Cached client snapshot for useSyncExternalStore.
  */
-export function getDemoClientSnapshot(): DemoStoreSnapshot {
-  return ensureClientSnapshot();
+export function getDemoClientSnapshot(locale: Locale = DEFAULT_LOCALE): DemoStoreSnapshot {
+  return ensureClientSnapshot(locale);
 }
 
 /**
@@ -130,8 +146,8 @@ export function subscribeDemoStore(listener: () => void): () => void {
 /**
  * Returns the current demo workspace state.
  */
-export function getCurrentDemoState(): DemoWorkspaceState {
-  return ensureClientSnapshot().state;
+export function getCurrentDemoState(locale: Locale = DEFAULT_LOCALE): DemoWorkspaceState {
+  return ensureClientSnapshot(locale).state;
 }
 
 /**
@@ -145,7 +161,7 @@ export function updateDemoState(
   const nextState = updater(current.state);
   clientSnapshot = {
     state: nextState,
-    revision: current.revision,
+    revision: Math.max(1, current.revision),
   };
   saveDemoWorkspaceState(nextState);
   notifyListeners();
@@ -155,10 +171,10 @@ export function updateDemoState(
 /**
  * Resets the demo workspace to its seeded initial state and bumps the remount revision.
  */
-export function resetDemoStore(): DemoWorkspaceState {
-  const current = ensureClientSnapshot();
+export function resetDemoStore(locale: Locale = DEFAULT_LOCALE): DemoWorkspaceState {
+  const current = ensureClientSnapshot(locale);
   clearDemoWorkspaceState();
-  const freshState = createDemoWorkspaceState();
+  const freshState = createDemoWorkspaceState(locale);
   clientSnapshot = {
     state: freshState,
     revision: current.revision + 1,

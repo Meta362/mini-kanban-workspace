@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { KanbanBoard } from "@/components/kanban/KanbanBoard";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { TopUtilityControls } from "@/components/ui/TopUtilityControls";
 import { createDemoAdapter } from "@/lib/demo/adapter";
 import {
   getDemoClientSnapshot,
@@ -11,6 +14,7 @@ import {
   resetDemoStore,
   subscribeDemoStore,
 } from "@/lib/demo/store";
+import { getMemberDisplayName } from "@/lib/i18n/messages";
 import type { WorkspaceRole } from "@/lib/kanban/permissions";
 
 const DEMO_ROLES: readonly WorkspaceRole[] = ["owner", "admin", "member", "viewer"];
@@ -18,10 +22,12 @@ const DEMO_ROLES: readonly WorkspaceRole[] = ["owner", "admin", "member", "viewe
 export function DemoWorkspaceClient() {
   const router = useRouter();
   const pathname = usePathname();
+  const { locale, t } = useLocale();
+
   const snapshot = useSyncExternalStore(
     subscribeDemoStore,
-    getDemoClientSnapshot,
-    getDemoServerSnapshot
+    () => getDemoClientSnapshot(locale),
+    () => getDemoServerSnapshot(locale)
   );
 
   const [activeBoardId, setActiveBoardId] = useState<string>(
@@ -47,13 +53,26 @@ export function DemoWorkspaceClient() {
     [activeMember.userId, activeMember.email, activeRole]
   );
 
+  const boardStats = useMemo(() => {
+    if (!activeBoard) {
+      return { total: 0, urgent: 0, completed: 0 };
+    }
+    const allTasks = activeBoard.columns.flatMap((c) => c.tasks);
+    const lastCol = activeBoard.columns[activeBoard.columns.length - 1];
+    return {
+      total: allTasks.length,
+      urgent: allTasks.filter((task) => task.priority === "urgent").length,
+      completed: lastCol ? lastCol.tasks.length : 0,
+    };
+  }, [activeBoard]);
+
   function handleBoardSwitch(nextBoardId: string) {
     setActiveBoardId(nextBoardId);
     router.replace(pathname, { scroll: false });
   }
 
   function handleResetDemo() {
-    const fresh = resetDemoStore();
+    const fresh = resetDemoStore(locale);
     setActiveBoardId(fresh.boards[0]?.id ?? "");
     setActiveRole("owner");
     router.replace(pathname, { scroll: false });
@@ -63,35 +82,32 @@ export function DemoWorkspaceClient() {
     return null;
   }
 
-  return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/"
-              className="text-sm font-semibold tracking-tight text-zinc-900 hover:text-zinc-700 dark:text-zinc-50 dark:hover:text-zinc-300"
-            >
-              Kanban Workspace
-            </Link>
+  const actingDisplayName = getMemberDisplayName(activeMember.email, activeMember.userId, locale);
 
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-              Demo Mode
+  return (
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+            <BrandMark href="/" />
+
+            <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-900/70">
+              {t.common.demoMode}
             </span>
 
-            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            <span className="hidden text-xs font-medium text-slate-500 md:inline dark:text-slate-400">
               {snapshot.state.workspace.name}
             </span>
 
             <label htmlFor="demo-board-switcher" className="sr-only">
-              Switch demo board
+              {t.demo.switchBoardAria}
             </label>
             <select
               id="demo-board-switcher"
-              aria-label="Switch demo board"
+              aria-label={t.demo.switchBoardAria}
               value={activeBoard.id}
               onChange={(event) => handleBoardSwitch(event.target.value)}
-              className="rounded-lg border border-zinc-300 bg-zinc-50 px-3 py-1.5 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none sm:text-sm dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {snapshot.state.boards.map((board) => (
                 <option key={board.id} value={board.id}>
@@ -101,20 +117,20 @@ export function DemoWorkspaceClient() {
             </select>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <label htmlFor="demo-role-switcher" className="text-xs font-medium text-zinc-500">
-              Role:
+          <div className="flex flex-wrap items-center gap-2">
+            <label htmlFor="demo-role-switcher" className="text-xs font-medium text-slate-500">
+              {t.demo.roleLabel}
             </label>
             <select
               id="demo-role-switcher"
-              aria-label="Demo role"
+              aria-label={t.demo.roleAria}
               value={activeRole}
               onChange={(event) => setActiveRole(event.target.value as WorkspaceRole)}
-              className="rounded-lg border border-zinc-300 bg-zinc-50 px-2.5 py-1.5 text-xs font-medium capitalize text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-100"
+              className="rounded-lg border border-slate-300 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100"
             >
               {DEMO_ROLES.map((role) => (
                 <option key={role} value={role}>
-                  {role}
+                  {t.common.roles[role]}
                 </option>
               ))}
             </select>
@@ -122,36 +138,58 @@ export function DemoWorkspaceClient() {
             <button
               type="button"
               onClick={handleResetDemo}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-800 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800"
+              className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             >
-              Reset demo
+              {t.demo.resetDemo}
             </button>
+
+            <TopUtilityControls />
 
             <Link
               href="/login"
-              className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
             >
-              Sign in
+              {t.common.signIn}
             </Link>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-6 py-6">
-        <div className="rounded-xl border border-zinc-200 bg-white px-4 py-2.5 text-xs text-zinc-600 shadow-xs dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
-          Interactive sandbox — changes save locally in your browser. Switch roles to test RBAC
-          permissions.
+      <main className="mx-auto max-w-7xl px-4 py-5 sm:px-6">
+        <div className="rounded-xl border border-indigo-200/70 bg-indigo-50/70 px-4 py-2.5 text-xs leading-relaxed text-indigo-900 dark:border-indigo-900/50 dark:bg-indigo-950/30 dark:text-indigo-200">
+          {t.demo.sandboxBanner}
         </div>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-2xl font-semibold tracking-tight">{activeBoard.title}</h1>
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium capitalize text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-            Acting as: {activeMember.email} ({activeRole})
-          </span>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+              {activeBoard.title}
+            </h1>
+            <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+              <span className="rounded-md bg-white px-2.5 py-1 font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800">
+                {t.demo.totalTasks}: {boardStats.total}
+              </span>
+              <span className="rounded-md bg-rose-50 px-2.5 py-1 font-medium text-rose-700 ring-1 ring-rose-200/70 dark:bg-rose-950/50 dark:text-rose-300 dark:ring-rose-900/60">
+                {t.demo.urgentTasks}: {boardStats.urgent}
+              </span>
+              <span className="rounded-md bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 ring-1 ring-emerald-200/70 dark:bg-emerald-950/50 dark:text-emerald-300 dark:ring-emerald-900/60">
+                {t.demo.completedTasks}: {boardStats.completed}
+              </span>
+            </div>
+          </div>
+
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 shadow-2xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
+            <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-indigo-100 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">
+              {actingDisplayName.slice(0, 1).toUpperCase()}
+            </span>
+            <span>
+              {t.demo.actingAs} {actingDisplayName} ({t.common.roles[activeRole]})
+            </span>
+          </div>
         </div>
 
         <KanbanBoard
-          key={`${activeBoard.id}-${snapshot.revision}`}
+          key={`${activeBoard.id}-${snapshot.revision}-${locale}`}
           workspaceId={snapshot.state.workspace.id}
           boardId={activeBoard.id}
           role={activeRole}

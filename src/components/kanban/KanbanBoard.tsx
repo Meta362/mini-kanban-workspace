@@ -19,11 +19,13 @@ import {
 } from "@dnd-kit/sortable";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { BoardFilterBar } from "@/components/kanban/BoardFilterBar";
 import { KanbanCardContent } from "@/components/kanban/KanbanCard";
 import { KanbanColumn } from "@/components/kanban/KanbanColumn";
 import { QuickCreateTaskModal } from "@/components/kanban/QuickCreateTaskModal";
 import { TaskDetailDrawer } from "@/components/kanban/TaskDetailDrawer";
+import { getMemberDisplayName } from "@/lib/i18n/messages";
 import { serverKanbanAdapter, type KanbanBoardAdapter } from "@/lib/kanban/adapter";
 import {
   EMPTY_BOARD_FILTERS,
@@ -69,6 +71,7 @@ export function KanbanBoard({
   initialColumns,
   adapter = serverKanbanAdapter,
 }: KanbanBoardProps) {
+  const { locale, t } = useLocale();
   const canManageColumns = canManageBoardStructure(role);
   const canEdit = canEditTasks(role);
 
@@ -93,14 +96,10 @@ export function KanbanBoard({
   const assigneeLabels = useMemo(() => {
     const map = new Map<string, string>();
     for (const member of members) {
-      if (member.email) {
-        map.set(member.userId, member.email.split("@")[0] ?? member.email);
-      } else {
-        map.set(member.userId, member.userId.slice(0, 8));
-      }
+      map.set(member.userId, getMemberDisplayName(member.email, member.userId, locale));
     }
     return map;
-  }, [members]);
+  }, [members, locale]);
 
   const selectedTask = useMemo(() => {
     if (!selectedTaskId) {
@@ -289,7 +288,7 @@ export function KanbanBoard({
         }
       } catch {
         setColumns(snapshot);
-        setErrorBanner("Failed to reorder column. Changes were reverted.");
+        setErrorBanner(t.kanban.errors.reorderColumnFailed);
       }
       return;
     }
@@ -337,7 +336,7 @@ export function KanbanBoard({
         }
       } catch {
         setColumns(snapshot);
-        setErrorBanner("Failed to move task. Changes were reverted.");
+        setErrorBanner(t.kanban.errors.moveTaskFailed);
       }
     }
   }
@@ -372,7 +371,7 @@ export function KanbanBoard({
       });
       if (!res.ok || !res.data) {
         setColumns(snapshot);
-        setErrorBanner(res.ok ? "Failed to create column." : res.error);
+        setErrorBanner(res.ok ? t.kanban.errors.createColumnFailed : res.error);
         return;
       }
 
@@ -380,7 +379,7 @@ export function KanbanBoard({
       setColumns((prev) => prev.map((col) => (col.id === tempId ? createdColumn : col)));
     } catch {
       setColumns(snapshot);
-      setErrorBanner("Failed to create column. Changes were reverted.");
+      setErrorBanner(t.kanban.errors.createColumnFailed);
     }
   }
 
@@ -402,7 +401,7 @@ export function KanbanBoard({
       }
     } catch {
       setColumns(snapshot);
-      setErrorBanner("Failed to rename column. Changes were reverted.");
+      setErrorBanner(t.kanban.errors.renameColumnFailed);
     }
   }
 
@@ -423,7 +422,7 @@ export function KanbanBoard({
       }
     } catch {
       setColumns(snapshot);
-      setErrorBanner("Failed to delete column. Changes were reverted.");
+      setErrorBanner(t.kanban.errors.deleteColumnFailed);
     }
   }
 
@@ -465,7 +464,7 @@ export function KanbanBoard({
       });
       if (!res.ok || !res.data) {
         setColumns(snapshot);
-        setErrorBanner(res.ok ? "Failed to create task." : res.error);
+        setErrorBanner(res.ok ? t.kanban.errors.createTaskFailed : res.error);
         return;
       }
 
@@ -482,7 +481,7 @@ export function KanbanBoard({
       );
     } catch {
       setColumns(snapshot);
-      setErrorBanner("Failed to create task. Changes were reverted.");
+      setErrorBanner(t.kanban.errors.createTaskFailed);
     }
   }
 
@@ -512,7 +511,7 @@ export function KanbanBoard({
       }
     } catch {
       setColumns(snapshot);
-      setErrorBanner("Failed to delete task. Changes were reverted.");
+      setErrorBanner(t.kanban.errors.deleteTaskFailed);
     }
   }
 
@@ -533,7 +532,7 @@ export function KanbanBoard({
         ...input,
       });
       if (!res.ok || !res.data) {
-        return res.ok ? "Failed to update task." : res.error;
+        return res.ok ? t.kanban.errors.updateTaskFailed : res.error;
       }
 
       const updatedTask = res.data;
@@ -552,12 +551,12 @@ export function KanbanBoard({
       );
       return null;
     } catch {
-      return "Failed to update task.";
+      return t.kanban.errors.updateTaskFailed;
     }
   }
 
   return (
-    <div className="mt-6 space-y-4">
+    <div className="mt-5 space-y-4">
       <BoardFilterBar
         filters={filters}
         columns={columns}
@@ -571,15 +570,15 @@ export function KanbanBoard({
       />
 
       {hasFilters ? (
-        <div className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200">
-          Showing filtered tasks — clear filters to drag and reorder.
+        <div className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 text-xs text-sky-800 dark:border-sky-900/60 dark:bg-sky-950/40 dark:text-sky-200">
+          {t.kanban.filteredNotice}
         </div>
       ) : null}
 
       {errorBanner ? (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-red-200 bg-red-50 px-4 py-2.5 text-sm text-red-700 dark:border-red-900/60 dark:bg-red-950/50 dark:text-red-300"
+          className="flex items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/50 dark:text-rose-300"
         >
           <span>{errorBanner}</span>
           <button
@@ -587,7 +586,7 @@ export function KanbanBoard({
             onClick={() => setErrorBanner(null)}
             className="text-xs font-medium underline hover:no-underline"
           >
-            Dismiss
+            {t.common.dismiss}
           </button>
         </div>
       ) : null}
@@ -601,7 +600,7 @@ export function KanbanBoard({
         onDragEnd={(e) => void handleDragEnd(e)}
         onDragCancel={handleDragCancel}
       >
-        <div className="flex items-start gap-4 overflow-x-auto pb-4">
+        <div className="kanban-scroll flex items-start gap-4 overflow-x-auto pb-4">
           <SortableContext
             items={visibleColumns.map((c) => c.id)}
             strategy={horizontalListSortingStrategy}
@@ -624,27 +623,27 @@ export function KanbanBoard({
           </SortableContext>
 
           {canManageColumns ? (
-            <div className="w-72 shrink-0">
+            <div className="w-80 shrink-0">
               {isAddingColumn ? (
                 <form
                   onSubmit={(e) => void handleCreateColumnSubmit(e)}
-                  className="space-y-2 rounded-xl border border-zinc-200 bg-white p-3 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+                  className="space-y-2 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
                 >
                   <input
                     type="text"
                     value={newColumnName}
                     onChange={(e) => setNewColumnName(e.target.value)}
-                    placeholder="Column name..."
-                    aria-label="New column name"
+                    placeholder={t.kanban.newColumnPlaceholder}
+                    aria-label={t.kanban.newColumnAria}
                     autoFocus
-                    className="block w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+                    className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
                   />
                   <div className="flex items-center gap-2">
                     <button
                       type="submit"
-                      className="rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                      className="rounded-xl bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500"
                     >
-                      Add column
+                      {t.kanban.addColumnSubmit}
                     </button>
                     <button
                       type="button"
@@ -652,9 +651,9 @@ export function KanbanBoard({
                         setIsAddingColumn(false);
                         setNewColumnName("");
                       }}
-                      className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                      className="rounded-xl border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
                     >
-                      Cancel
+                      {t.common.cancel}
                     </button>
                   </div>
                 </form>
@@ -662,18 +661,18 @@ export function KanbanBoard({
                 <button
                   type="button"
                   onClick={() => setIsAddingColumn(true)}
-                  className="w-full rounded-xl border border-dashed border-zinc-300 bg-white/60 px-4 py-3 text-left text-sm font-medium text-zinc-600 transition hover:border-zinc-400 hover:bg-white hover:text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900/40 dark:text-zinc-400 dark:hover:border-zinc-600 dark:hover:bg-zinc-900 dark:hover:text-zinc-100"
+                  className="w-full rounded-2xl border border-dashed border-slate-300 bg-white/70 px-4 py-3.5 text-left text-sm font-medium text-slate-600 transition hover:border-indigo-300 hover:bg-white hover:text-indigo-700 dark:border-slate-700 dark:bg-slate-900/40 dark:text-slate-400 dark:hover:border-indigo-700 dark:hover:bg-slate-900 dark:hover:text-indigo-300"
                 >
-                  + Add column
+                  {t.kanban.addColumnButton}
                 </button>
               )}
             </div>
           ) : null}
 
           {columns.length === 0 && !canManageColumns ? (
-            <div className="w-full rounded-xl border border-dashed border-zinc-300 bg-white p-10 text-center dark:border-zinc-800 dark:bg-zinc-900">
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                No columns yet. Ask a workspace owner or admin to add columns to this board.
+            <div className="w-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900">
+              <p className="text-sm text-slate-600 dark:text-slate-400">
+                {t.kanban.noColumnsViewer}
               </p>
             </div>
           ) : null}

@@ -3,6 +3,7 @@
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState, type FormEvent } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import { SortableKanbanCard } from "@/components/kanban/KanbanCard";
 import type { BoardColumnData, BoardTaskItem, TaskPriority } from "@/lib/kanban/types";
 
@@ -33,6 +34,7 @@ export function KanbanColumn({
   onDeleteTask,
   isOverlay = false,
 }: KanbanColumnProps) {
+  const { t } = useLocale();
   const [isRenaming, setIsRenaming] = useState(false);
   const [draftName, setDraftName] = useState(column.name);
   const [isAddingTask, setIsAddingTask] = useState(false);
@@ -86,9 +88,9 @@ export function KanbanColumn({
       data-column-id={column.id}
       data-column-name={column.name}
       className={[
-        "flex w-72 shrink-0 flex-col rounded-xl border border-zinc-200 bg-zinc-100/80 p-3 dark:border-zinc-800 dark:bg-zinc-900/90",
+        "flex w-80 shrink-0 flex-col rounded-2xl border border-slate-200/90 bg-slate-100/80 p-3.5 dark:border-slate-800 dark:bg-slate-900/80",
         isDragging ? "opacity-40" : "",
-        isOverlay ? "shadow-xl ring-2 ring-zinc-900/10 dark:ring-zinc-100/20" : "",
+        isOverlay ? "shadow-xl ring-2 ring-indigo-500/20 dark:ring-indigo-400/20" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -104,15 +106,15 @@ export function KanbanColumn({
               type="text"
               value={draftName}
               onChange={(e) => setDraftName(e.target.value)}
-              aria-label="Column name"
+              aria-label={t.kanban.columnNameAria}
               autoFocus
-              className="min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs font-medium text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              className="min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
             />
             <button
               type="submit"
-              className="rounded-md bg-zinc-900 px-2 py-1 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+              className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500"
             >
-              Save
+              {t.common.save}
             </button>
             <button
               type="button"
@@ -120,9 +122,9 @@ export function KanbanColumn({
                 setDraftName(column.name);
                 setIsRenaming(false);
               }}
-              className="rounded-md border border-zinc-300 px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-lg border border-slate-300 px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-200 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              Cancel
+              {t.common.cancel}
             </button>
           </form>
         ) : (
@@ -133,16 +135,18 @@ export function KanbanColumn({
                   type="button"
                   {...attributes}
                   {...listeners}
-                  aria-label={`Reorder column ${column.name}`}
-                  className="cursor-grab rounded px-1 py-0.5 text-xs text-zinc-400 hover:bg-zinc-200 hover:text-zinc-700 active:cursor-grabbing dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                  aria-label={`${t.kanban.reorderColumnAria} ${column.name}`}
+                  className="cursor-grab rounded px-1 py-0.5 text-xs text-slate-400 hover:bg-slate-200 hover:text-slate-700 active:cursor-grabbing dark:hover:bg-slate-800 dark:hover:text-slate-200"
                 >
                   &#8942;&#8942;
                 </button>
-              ) : null}
-              <h2 className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+              ) : (
+                <span className="h-2 w-2 shrink-0 rounded-full bg-indigo-500/70" />
+              )}
+              <h2 className="truncate text-sm font-semibold text-slate-900 dark:text-slate-100">
                 {column.name}
               </h2>
-              <span className="shrink-0 rounded-full bg-zinc-200 px-2 py-0.5 text-[11px] font-medium text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
+              <span className="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700">
                 {column.tasks.length}
               </span>
             </div>
@@ -158,17 +162,17 @@ export function KanbanColumn({
                     setDraftName(column.name);
                     setIsRenaming(true);
                   }}
-                  className="rounded px-1.5 py-0.5 text-xs font-medium text-zinc-500 hover:bg-zinc-200 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+                  className="rounded-md px-1.5 py-0.5 text-xs font-medium text-slate-500 hover:bg-slate-200 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
                 >
-                  Rename
+                  {t.common.rename}
                 </button>
                 <button
                   type="button"
                   onClick={() => void onDeleteColumn(column.id)}
-                  aria-label={`Delete column ${column.name}`}
-                  className="rounded px-1.5 py-0.5 text-xs font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+                  aria-label={`${t.kanban.deleteColumnAria} ${column.name}`}
+                  className="rounded-md px-1.5 py-0.5 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/50"
                 >
-                  Delete
+                  {t.common.delete}
                 </button>
               </div>
             ) : null}
@@ -177,10 +181,10 @@ export function KanbanColumn({
       </div>
 
       <SortableContext items={column.tasks.map((t) => t.id)} strategy={verticalListSortingStrategy}>
-        <div className="flex min-h-16 flex-col gap-2">
+        <div className="flex min-h-16 flex-col gap-2.5">
           {column.tasks.length === 0 ? (
-            <div className="rounded-lg border border-dashed border-zinc-300 px-3 py-6 text-center text-xs text-zinc-500 dark:border-zinc-700 dark:text-zinc-400">
-              {canEditTasks ? "Drop tasks here" : "No tasks"}
+            <div className="rounded-xl border border-dashed border-slate-300 px-3 py-6 text-center text-xs text-slate-500 dark:border-slate-700 dark:text-slate-400">
+              {canEditTasks ? t.kanban.dropTasksHere : t.kanban.noTasks}
             </div>
           ) : (
             column.tasks.map((task) => (
@@ -205,28 +209,28 @@ export function KanbanColumn({
           {isAddingTask ? (
             <form
               onSubmit={handleCreateTaskSubmit}
-              className="space-y-2 rounded-lg border border-zinc-200 bg-white p-2.5 dark:border-zinc-800 dark:bg-zinc-950"
+              className="space-y-2 rounded-xl border border-slate-200 bg-white p-2.5 shadow-2xs dark:border-slate-800 dark:bg-slate-950"
             >
               <input
                 type="text"
                 value={taskTitle}
                 onChange={(e) => setTaskTitle(e.target.value)}
-                placeholder="Task title..."
-                aria-label="Task title"
+                placeholder={t.kanban.taskTitlePlaceholder}
+                aria-label={t.kanban.taskTitleAria}
                 autoFocus
-                className="block w-full rounded-md border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
+                className="block w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-50"
               />
               <div className="flex items-center justify-between gap-2">
                 <select
                   value={taskPriority}
                   onChange={(e) => setTaskPriority(e.target.value as TaskPriority)}
-                  aria-label="Task priority"
-                  className="rounded-md border border-zinc-300 bg-white px-2 py-1 text-xs text-zinc-700 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200"
+                  aria-label={t.kanban.taskPriorityAria}
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs text-slate-700 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
                 >
-                  <option value="low">Low</option>
-                  <option value="medium">Medium</option>
-                  <option value="high">High</option>
-                  <option value="urgent">Urgent</option>
+                  <option value="low">{t.common.priorities.low}</option>
+                  <option value="medium">{t.common.priorities.medium}</option>
+                  <option value="high">{t.common.priorities.high}</option>
+                  <option value="urgent">{t.common.priorities.urgent}</option>
                 </select>
                 <div className="flex items-center gap-1.5">
                   <button
@@ -235,15 +239,15 @@ export function KanbanColumn({
                       setIsAddingTask(false);
                       setTaskTitle("");
                     }}
-                    className="rounded-md px-2 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    className="rounded-lg px-2 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
                   >
-                    Cancel
+                    {t.common.cancel}
                   </button>
                   <button
                     type="submit"
-                    className="rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900"
+                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-indigo-700 dark:bg-indigo-500"
                   >
-                    Add
+                    {t.kanban.addTaskSubmit}
                   </button>
                 </div>
               </div>
@@ -252,9 +256,9 @@ export function KanbanColumn({
             <button
               type="button"
               onClick={() => setIsAddingTask(true)}
-              className="w-full rounded-lg border border-transparent px-2.5 py-1.5 text-left text-xs font-medium text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+              className="w-full rounded-xl border border-transparent px-3 py-1.5 text-left text-xs font-medium text-slate-600 transition hover:bg-white hover:text-indigo-700 hover:shadow-2xs dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-indigo-300"
             >
-              + Add task
+              {t.kanban.addTaskButton}
             </button>
           )}
         </div>

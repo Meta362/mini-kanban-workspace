@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import {
   canDeleteWorkspace,
   canUpdateWorkspace,
@@ -27,6 +28,7 @@ export function WorkspaceSettingsForm({
   workspaceSlug,
   role,
 }: WorkspaceSettingsFormProps) {
+  const { t } = useLocale();
   const canUpdate = canUpdateWorkspace(role);
   const canDelete = canDeleteWorkspace(role);
 
@@ -48,23 +50,23 @@ export function WorkspaceSettingsForm({
       {canUpdate ? (
         <form
           action={updateFormAction}
-          className="rounded-xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
+          className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs dark:border-slate-800 dark:bg-slate-900"
           noValidate
         >
           <input type="hidden" name="workspaceId" value={workspaceId} />
-          <h2 className="text-base font-semibold">Workspace settings</h2>
+          <h2 className="text-base font-semibold">{t.workspaces.settingsTitle}</h2>
 
           {updateState.error ? (
             <div
               role="alert"
-              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
             >
               {updateState.error}
             </div>
           ) : null}
 
           {updateState.message ? (
-            <div className="mt-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
+            <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-700 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300">
               {updateState.message}
             </div>
           ) : null}
@@ -73,9 +75,9 @@ export function WorkspaceSettingsForm({
             <div>
               <label
                 htmlFor="settings-name"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                Workspace name
+                {t.workspaces.workspaceNameLabel}
               </label>
               <input
                 id="settings-name"
@@ -83,10 +85,10 @@ export function WorkspaceSettingsForm({
                 type="text"
                 required
                 defaultValue={workspaceName}
-                className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-400"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
               />
               {updateState.fieldErrors?.name?.[0] ? (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {updateState.fieldErrors.name[0]}
                 </p>
               ) : null}
@@ -95,9 +97,9 @@ export function WorkspaceSettingsForm({
             <div>
               <label
                 htmlFor="settings-slug"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                URL slug
+                {t.workspaces.slugLabel}
               </label>
               <input
                 id="settings-slug"
@@ -105,10 +107,10 @@ export function WorkspaceSettingsForm({
                 type="text"
                 required
                 defaultValue={workspaceSlug}
-                className="mt-1.5 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50 dark:focus:border-zinc-400"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
               />
               {updateState.fieldErrors?.slug?.[0] ? (
-                <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
                   {updateState.fieldErrors.slug[0]}
                 </p>
               ) : null}
@@ -118,9 +120,9 @@ export function WorkspaceSettingsForm({
           <button
             type="submit"
             disabled={isUpdating}
-            className="mt-4 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="mt-4 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
           >
-            {isUpdating ? "Saving..." : "Save changes"}
+            {isUpdating ? t.common.saving : t.kanban.saveChangesButton}
           </button>
         </form>
       ) : null}
@@ -128,22 +130,25 @@ export function WorkspaceSettingsForm({
       {canDelete ? (
         <form
           action={deleteFormAction}
-          className="rounded-xl border border-red-200 bg-white p-6 shadow-sm dark:border-red-900/60 dark:bg-zinc-900"
+          className="rounded-2xl border border-rose-200 bg-white p-6 shadow-2xs dark:border-rose-900/60 dark:bg-slate-900"
           noValidate
         >
           <input type="hidden" name="workspaceId" value={workspaceId} />
-          <h2 className="text-base font-semibold text-red-700 dark:text-red-400">Danger zone</h2>
-          <p className="mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-            Deleting this workspace permanently removes all boards, columns, tasks, and comments.
-            Type{" "}
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100">{workspaceName}</span>{" "}
-            to confirm.
+          <h2 className="text-base font-semibold text-rose-700 dark:text-rose-400">
+            {t.workspaces.dangerZoneTitle}
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+            {t.workspaces.dangerZoneDescPrefix}{" "}
+            <span className="font-semibold text-slate-900 dark:text-slate-100">
+              {workspaceName}
+            </span>{" "}
+            {t.workspaces.dangerZoneDescSuffix}
           </p>
 
           {deleteState.error ? (
             <div
               role="alert"
-              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300"
+              className="mt-4 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
             >
               {deleteState.error}
             </div>
@@ -151,7 +156,7 @@ export function WorkspaceSettingsForm({
 
           <div className="mt-4 flex flex-wrap gap-3">
             <label htmlFor="delete-confirm-name" className="sr-only">
-              Confirm workspace name
+              {t.workspaces.confirmWorkspaceNameAria}
             </label>
             <input
               id="delete-confirm-name"
@@ -159,14 +164,14 @@ export function WorkspaceSettingsForm({
               type="text"
               required
               placeholder={workspaceName}
-              className="min-w-[220px] flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-red-600 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              className="min-w-[220px] flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-rose-600 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
             />
             <button
               type="submit"
               disabled={isDeleting}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:opacity-60"
+              className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-rose-700 disabled:opacity-60"
             >
-              {isDeleting ? "Deleting..." : "Delete workspace"}
+              {isDeleting ? t.common.deleting : t.workspaces.deleteWorkspaceButton}
             </button>
           </div>
         </form>

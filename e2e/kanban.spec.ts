@@ -14,7 +14,7 @@ test.describe("Phase 3 kanban board route guards", () => {
     await expect(page).toHaveURL(
       new RegExp(`/login\\?next=%2Fworkspaces%2Fdemo-team%2Fboards%2F${boardId}`)
     );
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -30,7 +30,7 @@ test.describe("Phase 3 kanban board route guards", () => {
     await expect(page).toHaveURL(
       /\/login\?next=%2Fworkspaces%2Fdemo-team%2Fboards%2Fnon-existent-board/
     );
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -50,7 +50,7 @@ test.describe("Phase 3 kanban board route guards", () => {
     await expect(page).toHaveURL(
       new RegExp(`/login\\?next=%2Fworkspaces%2Fdemo-team%2Fboards%2F${boardId}`)
     );
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 });

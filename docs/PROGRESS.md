@@ -4,18 +4,14 @@
 
 ## Current Status
 
-- **Active Phase:** Phase 6 Completed — CI badge added to `README.md`; `db:push`, `db:seed`, and Live Demo URL awaiting `.env.local` and Vercel URL
-- **Last Verified:** `npm run verify` exited `0` (Prettier, ESLint, `next typegen && tsc --noEmit`, Vitest 73/73, `next build`, Playwright 17/17)
+- **Active Phase:** Phase 7 Completed — Clean Modern Indigo/Slate UX/UI, Khmer (`km`) / English (`en`) i18n, Theme toggle, & Phnom Penh Digital context; ready for Step 2 ($0 Supabase + Vercel deploy & video)
+- **Last Verified:** `npm run verify` exited `0` (Prettier, ESLint, `next typegen && tsc --noEmit`, Vitest 77/77, `next build`, Playwright 17/17)
 
 ## Completed
 
-- **Phase 0:** Scaffolded Next.js App Router + TypeScript (`strict: true`) + Tailwind CSS, `AGENTS.md`, Prettier, ESLint, Vitest, Playwright, starter RBAC, and `e2e/home.spec.ts`.
-- **Phase 1:** Drizzle schema (`src/db/schema.ts`), initial migration, idempotent RLS (`supabase/rls.sql`), lazy env/DB helpers, Supabase SSR + `src/proxy.ts`, Auth actions/pages.
-- **Phase 2:** RBAC (`permissions.ts`, `workspaces/rbac.ts`), Zod schemas, Drizzle queries & Server Actions for Workspaces, Boards, and Members.
-- **Phase 3:** `@dnd-kit` + `fractional-indexing` ordering, Kanban Server Actions, and optimistic `KanbanBoard` / `KanbanColumn` / `KanbanCard` + `e2e/kanban.spec.ts`.
-- **Phase 4:** URL-synced filters (`BoardFilterBar`), shortcuts (`C`, `/`, `Esc`), `TaskDetailDrawer`, and Comments CRUD with server-side RBAC/IDOR guards.
-- **Phase 5:** Shared seed (`npm run db:seed`), `KanbanBoardAdapter` + `localStorage` `/demo` sandbox with live RBAC/board switching, `public/demo.gif`, and `README.md`.
-- **Phase 6:** GitHub Actions CI (`.github/workflows/ci.yml`), LF/engine config, RLS privilege/column hardening, serverless DB pool tuning, sleeping-Supabase proxy/error recovery, and duplicate-position drag guard.
+- **Phase 0–4:** Next.js App Router + TypeScript strict + Tailwind CSS, Drizzle schema & RLS (`supabase/rls.sql`), Supabase SSR Auth, RBAC, `@dnd-kit` + `fractional-indexing`, URL-synced filters, shortcuts (`C`, `/`, `Esc`), `TaskDetailDrawer`, Comments CRUD.
+- **Phase 5–6:** Shared seed (`npm run db:seed`), `/demo` `localStorage` sandbox with live RBAC/board switching, GitHub Actions CI, RLS hardening, and sleeping-Supabase error recovery.
+- **Phase 7:** `Kantumruy Pro` + `Geist` typography, Light/Dark theme toggle, bilingual Khmer/English i18n (`ខ្មែរ` default + `EN` switcher), Clean Modern Indigo/Slate UI redesign, and Phnom Penh Digital demo data.
 
 ## Key Decisions
 

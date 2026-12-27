@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useLocale } from "@/components/i18n/LocaleProvider";
 import type { BoardColumnData, TaskPriority } from "@/lib/kanban/types";
 
 interface QuickCreateTaskModalProps {
@@ -14,6 +15,7 @@ export function QuickCreateTaskModal({
   onClose,
   onCreateTask,
 }: QuickCreateTaskModalProps) {
+  const { t } = useLocale();
   const [columnId, setColumnId] = useState(columns[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [priority, setPriority] = useState<TaskPriority>("medium");
@@ -30,23 +32,25 @@ export function QuickCreateTaskModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 backdrop-blur-xs"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label="Quick create task"
+      aria-label={t.kanban.quickCreateAria}
     >
       <div
-        className="w-full max-w-md rounded-xl border border-zinc-200 bg-white p-5 shadow-xl dark:border-zinc-800 dark:bg-zinc-900"
+        className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">New task</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-50">
+            {t.kanban.quickCreateTitle}
+          </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close quick create modal"
-            className="rounded px-2 py-1 text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-100"
+            aria-label={t.kanban.closeQuickCreateAria}
+            className="rounded-lg px-2 py-1 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100"
           >
             Esc
           </button>
@@ -56,19 +60,19 @@ export function QuickCreateTaskModal({
           <div>
             <label
               htmlFor="quick-task-title"
-              className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+              className="block text-xs font-medium text-slate-700 dark:text-slate-300"
             >
-              Title
+              {t.kanban.titleLabel}
             </label>
             <input
               id="quick-task-title"
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="What needs to be done?"
+              placeholder={t.kanban.titlePlaceholder}
               autoFocus
               required
-              className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+              className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
             />
           </div>
 
@@ -76,15 +80,15 @@ export function QuickCreateTaskModal({
             <div>
               <label
                 htmlFor="quick-task-column"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                Status
+                {t.kanban.statusLabel}
               </label>
               <select
                 id="quick-task-column"
                 value={columnId}
                 onChange={(e) => setColumnId(e.target.value)}
-                className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
               >
                 {columns.map((col) => (
                   <option key={col.id} value={col.id}>
@@ -97,20 +101,20 @@ export function QuickCreateTaskModal({
             <div>
               <label
                 htmlFor="quick-task-priority"
-                className="block text-xs font-medium text-zinc-700 dark:text-zinc-300"
+                className="block text-xs font-medium text-slate-700 dark:text-slate-300"
               >
-                Priority
+                {t.kanban.priorityLabel}
               </label>
               <select
                 id="quick-task-priority"
                 value={priority}
                 onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-2.5 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-zinc-50"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-2.5 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-950 dark:text-slate-50"
               >
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
-                <option value="urgent">Urgent</option>
+                <option value="low">{t.common.priorities.low}</option>
+                <option value="medium">{t.common.priorities.medium}</option>
+                <option value="high">{t.common.priorities.high}</option>
+                <option value="urgent">{t.common.priorities.urgent}</option>
               </select>
             </div>
           </div>
@@ -119,15 +123,15 @@ export function QuickCreateTaskModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+              className="rounded-xl border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              Cancel
+              {t.common.cancel}
             </button>
             <button
               type="submit"
-              className="rounded-lg bg-zinc-900 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-xl bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400"
             >
-              Create task
+              {t.kanban.createTaskSubmit}
             </button>
           </div>
         </form>

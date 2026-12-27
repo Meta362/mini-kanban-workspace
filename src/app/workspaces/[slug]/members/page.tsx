@@ -1,9 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { MembersManager } from "@/components/workspaces/MembersManager";
 import { WorkspaceHeader } from "@/components/workspaces/WorkspaceHeader";
-import { WorkspaceSettingsForm } from "@/components/workspaces/WorkspaceSettingsForm";
-import { WorkspaceSubnav } from "@/components/workspaces/WorkspaceSubnav";
+import { WorkspaceMembersView } from "@/components/workspaces/WorkspaceMembersView";
 import { isDatabaseConfigured } from "@/lib/env";
 import {
   getWorkspaceForUserBySlug,
@@ -39,7 +37,7 @@ async function WorkspaceMembersContent({ params }: WorkspaceMembersPageProps) {
   const members = await listWorkspaceMembers(current.workspace.id);
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
       <WorkspaceHeader
         userEmail={user.email}
         workspaces={workspaces}
@@ -50,32 +48,14 @@ async function WorkspaceMembersContent({ params }: WorkspaceMembersPageProps) {
         }}
       />
 
-      <main className="mx-auto max-w-5xl px-6 py-10">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">{current.workspace.name}</h1>
-          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
-            Manage team access, roles, and workspace settings.
-          </p>
-        </div>
-
-        <WorkspaceSubnav slug={current.workspace.slug} activeTab="members" />
-
-        <div className="mt-8 space-y-6">
-          <MembersManager
-            workspaceId={current.workspace.id}
-            actorUserId={user.id}
-            actorRole={current.role}
-            members={members}
-          />
-
-          <WorkspaceSettingsForm
-            workspaceId={current.workspace.id}
-            workspaceName={current.workspace.name}
-            workspaceSlug={current.workspace.slug}
-            role={current.role}
-          />
-        </div>
-      </main>
+      <WorkspaceMembersView
+        workspaceId={current.workspace.id}
+        workspaceName={current.workspace.name}
+        workspaceSlug={current.workspace.slug}
+        actorUserId={user.id}
+        actorRole={current.role}
+        members={members}
+      />
     </div>
   );
 }
@@ -84,8 +64,8 @@ export default function WorkspaceMembersPage({ params }: WorkspaceMembersPagePro
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50 px-6 py-10 text-sm text-zinc-500 dark:bg-zinc-950 dark:text-zinc-400">
-          Loading members...
+        <div className="min-h-screen bg-slate-50 px-6 py-10 text-sm text-slate-500 dark:bg-[#090d16] dark:text-slate-400">
+          កំពុងផ្ទុកសមាជិក...
         </div>
       }
     >

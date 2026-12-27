@@ -40,48 +40,50 @@ describe("demo seed data", () => {
     expect(Object.keys(state.commentsByTaskId).length).toBeGreaterThanOrEqual(4);
   });
 
-  it("maintains strict ascending ASCII fractional-indexing order and referential integrity", () => {
-    const state = createDemoWorkspaceState();
-    const memberIds = new Set(state.members.map((m) => m.userId));
-    const taskIds = new Set<string>();
+  it("maintains strict ascending ASCII fractional-indexing order and referential integrity in km and en", () => {
+    for (const locale of ["km", "en"] as const) {
+      const state = createDemoWorkspaceState(locale);
+      const memberIds = new Set(state.members.map((m) => m.userId));
+      const taskIds = new Set<string>();
 
-    for (const board of state.boards) {
-      expect(uuidSchema.safeParse(board.id).success).toBe(true);
-      expect(board.workspaceId).toBe(state.workspace.id);
+      for (const board of state.boards) {
+        expect(uuidSchema.safeParse(board.id).success).toBe(true);
+        expect(board.workspaceId).toBe(state.workspace.id);
 
-      for (let i = 1; i < board.columns.length; i++) {
-        expect(
-          comparePositions(board.columns[i - 1].position, board.columns[i].position)
-        ).toBeLessThan(0);
-      }
-
-      for (const col of board.columns) {
-        expect(uuidSchema.safeParse(col.id).success).toBe(true);
-        expect(col.boardId).toBe(board.id);
-
-        for (let i = 1; i < col.tasks.length; i++) {
-          expect(comparePositions(col.tasks[i - 1].position, col.tasks[i].position)).toBeLessThan(
-            0
-          );
+        for (let i = 1; i < board.columns.length; i++) {
+          expect(
+            comparePositions(board.columns[i - 1].position, board.columns[i].position)
+          ).toBeLessThan(0);
         }
 
-        for (const task of col.tasks) {
-          expect(uuidSchema.safeParse(task.id).success).toBe(true);
-          expect(task.boardId).toBe(board.id);
-          expect(task.columnId).toBe(col.id);
-          if (task.assigneeId !== null) {
-            expect(memberIds.has(task.assigneeId)).toBe(true);
+        for (const col of board.columns) {
+          expect(uuidSchema.safeParse(col.id).success).toBe(true);
+          expect(col.boardId).toBe(board.id);
+
+          for (let i = 1; i < col.tasks.length; i++) {
+            expect(comparePositions(col.tasks[i - 1].position, col.tasks[i].position)).toBeLessThan(
+              0
+            );
           }
-          taskIds.add(task.id);
+
+          for (const task of col.tasks) {
+            expect(uuidSchema.safeParse(task.id).success).toBe(true);
+            expect(task.boardId).toBe(board.id);
+            expect(task.columnId).toBe(col.id);
+            if (task.assigneeId !== null) {
+              expect(memberIds.has(task.assigneeId)).toBe(true);
+            }
+            taskIds.add(task.id);
+          }
         }
       }
-    }
 
-    for (const [taskId, taskComments] of Object.entries(state.commentsByTaskId)) {
-      expect(taskIds.has(taskId)).toBe(true);
-      for (const comment of taskComments) {
-        expect(uuidSchema.safeParse(comment.id).success).toBe(true);
-        expect(comment.taskId).toBe(taskId);
+      for (const [taskId, taskComments] of Object.entries(state.commentsByTaskId)) {
+        expect(taskIds.has(taskId)).toBe(true);
+        for (const comment of taskComments) {
+          expect(uuidSchema.safeParse(comment.id).success).toBe(true);
+          expect(comment.taskId).toBe(taskId);
+        }
       }
     }
   });

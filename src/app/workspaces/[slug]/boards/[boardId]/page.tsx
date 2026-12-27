@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { KanbanBoard } from "@/components/kanban/KanbanBoard";
+import { WorkspaceBoardDetailView } from "@/components/workspaces/WorkspaceBoardDetailView";
 import { WorkspaceHeader } from "@/components/workspaces/WorkspaceHeader";
 import { isDatabaseConfigured } from "@/lib/env";
 import { getBoardColumnsWithTasks } from "@/lib/kanban/queries";
@@ -54,7 +53,7 @@ async function BoardDetailContent({ params }: BoardDetailPageProps) {
   }));
 
   return (
-    <div className="min-h-screen bg-zinc-50 text-zinc-900 dark:bg-zinc-950 dark:text-zinc-50">
+    <div className="min-h-screen bg-slate-50 text-slate-900 dark:bg-[#090d16] dark:text-slate-100">
       <WorkspaceHeader
         userEmail={user.email}
         workspaces={workspaces}
@@ -65,33 +64,17 @@ async function BoardDetailContent({ params }: BoardDetailPageProps) {
         }}
       />
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <Link
-              href={`/workspaces/${current.workspace.slug}`}
-              className="text-xs font-medium text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
-            >
-              &larr; Back to {current.workspace.name}
-            </Link>
-            <h1 className="mt-2 text-2xl font-semibold tracking-tight">{board.title}</h1>
-          </div>
-
-          <span className="rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium capitalize text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300">
-            Role: {current.role}
-          </span>
-        </div>
-
-        <KanbanBoard
-          key={board.id}
-          workspaceId={current.workspace.id}
-          boardId={board.id}
-          role={current.role}
-          currentUserId={user.id}
-          members={members}
-          initialColumns={initialColumns}
-        />
-      </main>
+      <WorkspaceBoardDetailView
+        workspaceId={current.workspace.id}
+        workspaceName={current.workspace.name}
+        workspaceSlug={current.workspace.slug}
+        boardId={board.id}
+        boardTitle={board.title}
+        role={current.role}
+        currentUserId={user.id}
+        members={members}
+        initialColumns={initialColumns}
+      />
     </div>
   );
 }
@@ -100,8 +83,8 @@ export default function BoardDetailPage({ params }: BoardDetailPageProps) {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-zinc-50 px-6 py-10 text-sm text-zinc-500 dark:bg-zinc-950 dark:text-zinc-400">
-          Loading board...
+        <div className="min-h-screen bg-slate-50 px-6 py-10 text-sm text-slate-500 dark:bg-[#090d16] dark:text-slate-400">
+          កំពុងផ្ទុកក្ដារការងារ...
         </div>
       }
     >

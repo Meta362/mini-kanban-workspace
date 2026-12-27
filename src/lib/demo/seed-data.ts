@@ -7,6 +7,7 @@ import type {
   NewWorkspace,
   NewWorkspaceMember,
 } from "@/db/schema";
+import type { Locale } from "@/lib/i18n/types";
 import { getNextPosition } from "@/lib/kanban/ordering";
 import type {
   BoardColumnData,
@@ -17,28 +18,29 @@ import type {
 } from "@/lib/kanban/types";
 
 export const DEMO_WORKSPACE_ID = "10000000-0000-4000-8000-000000000001";
-export const DEMO_WORKSPACE_NAME = "Acme Product";
-export const DEMO_WORKSPACE_SLUG = "acme-product";
+export const DEMO_WORKSPACE_NAME = "ភ្នំពេញ ឌីជីថល";
+export const DEMO_WORKSPACE_NAME_EN = "Phnom Penh Digital";
+export const DEMO_WORKSPACE_SLUG = "phnom-penh-digital";
 
 export const DEMO_MEMBERS: readonly BoardMemberOption[] = [
   {
     userId: "20000000-0000-4000-8000-000000000001",
-    email: "alex@acme.dev",
+    email: "sokha@ppdigital.kh",
     role: "owner",
   },
   {
     userId: "20000000-0000-4000-8000-000000000002",
-    email: "maya@acme.dev",
+    email: "dara@ppdigital.kh",
     role: "admin",
   },
   {
     userId: "20000000-0000-4000-8000-000000000003",
-    email: "liam@acme.dev",
+    email: "bopha@ppdigital.kh",
     role: "member",
   },
   {
     userId: "20000000-0000-4000-8000-000000000004",
-    email: "sofia@acme.dev",
+    email: "visal@ppdigital.kh",
     role: "viewer",
   },
 ] as const;
@@ -62,10 +64,15 @@ export interface DemoWorkspaceState {
   commentsByTaskId: Record<string, TaskCommentItem[]>;
 }
 
+interface LocalizedText {
+  km: string;
+  en: string;
+}
+
 interface SeedTaskTemplate {
   id: string;
-  title: string;
-  description: string | null;
+  title: LocalizedText;
+  description: { km: string; en: string } | null;
   priority: TaskPriority;
   assigneeId: string | null;
   dueDate: string | null;
@@ -73,46 +80,66 @@ interface SeedTaskTemplate {
 
 interface SeedColumnTemplate {
   id: string;
-  name: string;
+  name: LocalizedText;
   tasks: readonly SeedTaskTemplate[];
 }
 
 interface SeedBoardTemplate {
   id: string;
-  title: string;
+  title: LocalizedText;
   columns: readonly SeedColumnTemplate[];
 }
 
 const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
   {
     id: "30000000-0000-4000-8000-000000000001",
-    title: "Product Roadmap",
+    title: {
+      km: "ផែនការផលិតផល",
+      en: "Product Roadmap",
+    },
     columns: [
       {
         id: "40000000-0000-4000-8000-000000000001",
-        name: "Backlog",
+        name: { km: "រង់ចាំធ្វើ", en: "Backlog" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000001",
-            title: "Audit RLS policies for workspace isolation",
-            description:
-              "Verify cross-workspace IDOR protections on boards, columns, tasks, and comments.",
+            title: {
+              km: "ភ្ជាប់ប្រព័ន្ធទូទាត់ ABA PayWay & KHQR",
+              en: "Integrate ABA PayWay & KHQR checkout",
+            },
+            description: {
+              km: "ផ្ទៀងផ្ទាត់ Webhook callback និងបង្កើត QR សម្រាប់អតិថិជនទូទាត់តាមធនាគារក្នុងស្រុក។",
+              en: "Verify webhook signature callbacks and generate dynamic KHQR codes for local bank payments.",
+            },
             priority: "urgent",
             assigneeId: DEMO_MEMBERS[0].userId,
             dueDate: "2026-05-12T00:00:00.000Z",
           },
           {
             id: "50000000-0000-4000-8000-000000000002",
-            title: "Add CSV export for sprint retrospective",
-            description: "Allow admins to export filtered tasks without adding paid dependencies.",
+            title: {
+              km: "បន្ថែមការនាំចេញរបាយការណ៍ CSV ប្រចាំសប្ដាហ៍",
+              en: "Add CSV export for sprint retrospective",
+            },
+            description: {
+              km: "អនុញ្ញាតឱ្យអ្នកគ្រប់គ្រងទាញយកទិន្នន័យការងារតាមតម្រងដោយឥតគិតថ្លៃ។",
+              en: "Allow admins to export filtered tasks without adding paid dependencies.",
+            },
             priority: "low",
             assigneeId: null,
             dueDate: null,
           },
           {
             id: "50000000-0000-4000-8000-000000000003",
-            title: "Document fractional-indexing edge cases",
-            description: "Add notes on ASCII sort ordering vs localeCompare in README.",
+            title: {
+              km: "សវនកម្មសុវត្ថិភាព RLS និងការបែងចែក Workspace",
+              en: "Audit RLS policies for workspace isolation",
+            },
+            description: {
+              km: "ពិនិត្យការការពារ IDOR ឆ្លងកន្លែងធ្វើការលើ boards, columns, tasks និង comments។",
+              en: "Verify cross-workspace IDOR protections on boards, columns, tasks, and comments.",
+            },
             priority: "medium",
             assigneeId: DEMO_MEMBERS[2].userId,
             dueDate: "2026-05-20T00:00:00.000Z",
@@ -121,21 +148,32 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
       },
       {
         id: "40000000-0000-4000-8000-000000000002",
-        name: "In Progress",
+        name: { km: "កំពុងអនុវត្ត", en: "In Progress" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000004",
-            title: "Implement optimistic drag-and-drop rollback",
-            description:
-              "Snap card back to previous column and show error banner if server action fails.",
+            title: {
+              km: "បង្កើត Telegram Bot ជូនដំណឹងការបញ្ជាទិញ",
+              en: "Build Telegram Bot order alerts",
+            },
+            description: {
+              km: "ផ្ញើសារជូនដំណឹងទៅក្រុមលក់នៅភ្នំពេញភ្លាមៗ ពេលមានការបញ្ជាទិញថ្មី។",
+              en: "Send instant order notifications to the Phnom Penh sales channel when checkout completes.",
+            },
             priority: "high",
             assigneeId: DEMO_MEMBERS[1].userId,
             dueDate: "2026-05-10T00:00:00.000Z",
           },
           {
             id: "50000000-0000-4000-8000-000000000005",
-            title: "Sync board filters with URL query params",
-            description: "Persist q, status, priority, and assignee in URLSearchParams.",
+            title: {
+              km: "ភ្ជាប់តម្រងស្វែងរកទៅ URL Query Params",
+              en: "Sync board filters with URL query params",
+            },
+            description: {
+              km: "រក្សាទុក q, status, priority និង assignee ក្នុង URLSearchParams ដើម្បីងាយស្រួលចែករំលែក។",
+              en: "Persist q, status, priority, and assignee in URLSearchParams for shareable views.",
+            },
             priority: "medium",
             assigneeId: DEMO_MEMBERS[2].userId,
             dueDate: "2026-05-14T00:00:00.000Z",
@@ -144,20 +182,32 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
       },
       {
         id: "40000000-0000-4000-8000-000000000003",
-        name: "In Review",
+        name: { km: "កំពុងត្រួតពិនិត្យ", en: "In Review" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000006",
-            title: "Keyboard shortcuts (C, /, Esc) and quick create modal",
-            description: "Ignore shortcuts when typing in inputs or textareas.",
+            title: {
+              km: "ផ្លូវកាត់ Keyboard (C, /, Esc) និងផ្ទាំងបង្កើតរហ័ស",
+              en: "Keyboard shortcuts (C, /, Esc) and quick create modal",
+            },
+            description: {
+              km: "មិនដំណើរការផ្លូវកាត់ពេលកំពុងវាយអក្សរក្នុងប្រអប់បញ្ចូលទិន្នន័យ។",
+              en: "Ignore shortcuts when typing in inputs or textareas.",
+            },
             priority: "high",
             assigneeId: DEMO_MEMBERS[0].userId,
             dueDate: "2026-05-08T00:00:00.000Z",
           },
           {
             id: "50000000-0000-4000-8000-000000000007",
-            title: "Review viewer read-only drawer permissions",
-            description: "Ensure viewers can inspect details and comments without write controls.",
+            title: {
+              km: "ពិនិត្យសិទ្ធិអ្នកមើល (Viewer) ក្នុងផ្ទាំងព័ត៌មានលម្អិត",
+              en: "Review viewer read-only drawer permissions",
+            },
+            description: {
+              km: "ធានាថា Viewer អាចមើលព័ត៌មានលម្អិត និងមតិយោបល់ដោយមិនអាចកែប្រែទិន្នន័យបាន។",
+              en: "Ensure viewers can inspect details and comments without write controls.",
+            },
             priority: "medium",
             assigneeId: null,
             dueDate: null,
@@ -166,12 +216,18 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
       },
       {
         id: "40000000-0000-4000-8000-000000000004",
-        name: "Done",
+        name: { km: "បានបញ្ចប់", en: "Done" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000008",
-            title: "Bootstrap Next.js App Router + Drizzle schema",
-            description: "Configured strict TypeScript, ESLint, Prettier, Vitest, and Playwright.",
+            title: {
+              km: "រៀបចំ Next.js App Router + Drizzle Schema + ភាសាខ្មែរ",
+              en: "Bootstrap Next.js App Router + Drizzle schema",
+            },
+            description: {
+              km: "ដំឡើង TypeScript strict, ESLint, Prettier, Vitest, Playwright និង Kantumruy Pro។",
+              en: "Configured strict TypeScript, ESLint, Prettier, Vitest, Playwright, and Kantumruy Pro.",
+            },
             priority: "medium",
             assigneeId: DEMO_MEMBERS[0].userId,
             dueDate: "2026-05-01T00:00:00.000Z",
@@ -182,16 +238,25 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
   },
   {
     id: "30000000-0000-4000-8000-000000000002",
-    title: "Platform Reliability",
+    title: {
+      km: "ប្រតិបត្តិការ និងប្រព័ន្ធ",
+      en: "Platform Operations",
+    },
     columns: [
       {
         id: "40000000-0000-4000-8000-000000000005",
-        name: "To Triage",
+        name: { km: "ត្រូវពិនិត្យ", en: "To Triage" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000009",
-            title: "Configure Supabase Transaction Pooler for Vercel",
-            description: "Set prepare: false in postgres.js for PgBouncer compatibility.",
+            title: {
+              km: "កំណត់ Supabase Singapore Transaction Pooler សម្រាប់ Vercel",
+              en: "Configure Supabase Singapore Transaction Pooler for Vercel",
+            },
+            description: {
+              km: "កំណត់ prepare: false ក្នុង postgres.js ដើម្បីឱ្យត្រូវគ្នានឹង PgBouncer។",
+              en: "Set prepare: false in postgres.js for PgBouncer compatibility.",
+            },
             priority: "urgent",
             assigneeId: DEMO_MEMBERS[1].userId,
             dueDate: "2026-05-11T00:00:00.000Z",
@@ -200,12 +265,18 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
       },
       {
         id: "40000000-0000-4000-8000-000000000006",
-        name: "Active",
+        name: { km: "កំពុងដោះស្រាយ", en: "Active" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000010",
-            title: "Add Playwright zero-pageerror assertions",
-            description: "Verify every route fails fast on uncaught client exceptions.",
+            title: {
+              km: "បង្កើនល្បឿនលើទូរស័ព្ទ និងតេស្ត Playwright Zero-PageError",
+              en: "Optimize mobile performance & Playwright zero-pageerror checks",
+            },
+            description: {
+              km: "ផ្ទៀងផ្ទាត់រាល់ទំព័រទាំងអស់ដំណើរការដោយគ្មាន Error លើ Chrome និងទូរស័ព្ទ។",
+              en: "Verify every route fails fast on uncaught client exceptions across desktop and mobile.",
+            },
             priority: "high",
             assigneeId: DEMO_MEMBERS[2].userId,
             dueDate: "2026-05-13T00:00:00.000Z",
@@ -214,12 +285,18 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
       },
       {
         id: "40000000-0000-4000-8000-000000000007",
-        name: "Resolved",
+        name: { km: "ដោះស្រាយរួច", en: "Resolved" },
         tasks: [
           {
             id: "50000000-0000-4000-8000-000000000011",
-            title: "Lazy-initialize DATABASE_URL at runtime",
-            description: "Prevents next build from failing when env vars are absent at build time.",
+            title: {
+              km: "បើកប្រើ Lazy DATABASE_URL ពេល Runtime",
+              en: "Lazy-initialize DATABASE_URL at runtime",
+            },
+            description: {
+              km: "ការពារកុំឱ្យ next build បរាជ័យពេលមិនទាន់មាន env vars នៅពេល build។",
+              en: "Prevents next build from failing when env vars are absent at build time.",
+            },
             priority: "low",
             assigneeId: DEMO_MEMBERS[0].userId,
             dueDate: "2026-05-02T00:00:00.000Z",
@@ -230,13 +307,25 @@ const DEMO_BOARD_TEMPLATES: readonly SeedBoardTemplate[] = [
   },
 ];
 
-const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
+interface SeedCommentTemplate {
+  id: string;
+  taskId: string;
+  authorId: string;
+  authorEmail: string | null;
+  body: LocalizedText;
+  createdAt: string;
+}
+
+const DEMO_COMMENTS_SEED: readonly SeedCommentTemplate[] = [
   {
     id: "60000000-0000-4000-8000-000000000001",
     taskId: "50000000-0000-4000-8000-000000000001",
     authorId: DEMO_MEMBERS[0].userId,
     authorEmail: DEMO_MEMBERS[0].email,
-    body: "Confirmed SECURITY DEFINER helpers prevent recursive RLS lookups.",
+    body: {
+      km: "បានសាកល្បង KHQR Sandbox ជាមួយ ABA PayWay រួចរាល់ និងផ្ទៀងផ្ទាត់ Webhook ត្រឹមត្រូវ។",
+      en: "Tested KHQR sandbox flow with ABA PayWay and verified webhook signatures.",
+    },
     createdAt: "2026-05-03T09:15:00.000Z",
   },
   {
@@ -244,7 +333,10 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
     taskId: "50000000-0000-4000-8000-000000000001",
     authorId: DEMO_MEMBERS[1].userId,
     authorEmail: DEMO_MEMBERS[1].email,
-    body: "Added Vitest RBAC checks for cross-workspace IDOR attempts.",
+    body: {
+      km: "បានបន្ថែម Unit Test សម្រាប់ពិនិត្យការទូទាត់ជោគជ័យ និងការបរាជ័យរួចហើយ។",
+      en: "Added Vitest checks for payment success and callback rollback paths.",
+    },
     createdAt: "2026-05-03T11:30:00.000Z",
   },
   {
@@ -252,7 +344,10 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
     taskId: "50000000-0000-4000-8000-000000000004",
     authorId: DEMO_MEMBERS[2].userId,
     authorEmail: DEMO_MEMBERS[2].email,
-    body: "Single-row fractional-indexing update keeps drag latency minimal.",
+    body: {
+      km: "សារ Telegram ផ្ញើចេញក្រោម ១ វិនាទី ជាមួយលេខវិក្កយបត្រ និងទីតាំងដឹកជញ្ជូននៅភ្នំពេញ។",
+      en: "Telegram alert delivers under 1 second with invoice ID and Phnom Penh delivery zone.",
+    },
     createdAt: "2026-05-04T14:20:00.000Z",
   },
   {
@@ -260,7 +355,10 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
     taskId: "50000000-0000-4000-8000-000000000006",
     authorId: DEMO_MEMBERS[0].userId,
     authorEmail: DEMO_MEMBERS[0].email,
-    body: "Tested Esc closing order: drawer -> quick create -> inline column form.",
+    body: {
+      km: "បានតេស្តលំដាប់បិទ Esc៖ ផ្ទាំងលម្អិត -> ផ្ទាំងបង្កើតរហ័ស -> ទម្រង់ជួរឈរ។",
+      en: "Tested Esc closing order: drawer -> quick create -> inline column form.",
+    },
     createdAt: "2026-05-05T08:45:00.000Z",
   },
   {
@@ -268,7 +366,10 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
     taskId: "50000000-0000-4000-8000-000000000006",
     authorId: DEMO_MEMBERS[1].userId,
     authorEmail: DEMO_MEMBERS[1].email,
-    body: "Looks clean and accessible with aria-modal and Escape handling.",
+    body: {
+      km: "ស្អាត និងងាយស្រួលប្រើជាមួយ aria-modal និងការចុច Escape។",
+      en: "Looks clean and accessible with aria-modal and Escape handling.",
+    },
     createdAt: "2026-05-05T10:05:00.000Z",
   },
   {
@@ -276,7 +377,10 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
     taskId: "50000000-0000-4000-8000-000000000009",
     authorId: DEMO_MEMBERS[1].userId,
     authorEmail: DEMO_MEMBERS[1].email,
-    body: "Port 6543 Transaction Pooler verified with prepare: false.",
+    body: {
+      km: "បានផ្ទៀងផ្ទាត់ Port 6543 Transaction Pooler (Singapore) ជាមួយ prepare: false។",
+      en: "Port 6543 Singapore Transaction Pooler verified with prepare: false.",
+    },
     createdAt: "2026-05-05T16:00:00.000Z",
   },
 ];
@@ -285,7 +389,7 @@ const DEMO_COMMENTS_SEED: readonly TaskCommentItem[] = [
  * Builds a fresh deep copy of the deterministic demo workspace state.
  * All fractional-indexing positions are generated sequentially in ascending ASCII order.
  */
-export function createDemoWorkspaceState(): DemoWorkspaceState {
+export function createDemoWorkspaceState(locale: Locale = "km"): DemoWorkspaceState {
   const boards: DemoBoardData[] = DEMO_BOARD_TEMPLATES.map((boardTemplate) => {
     const colPositions: string[] = [];
     const columns: BoardColumnData[] = boardTemplate.columns.map((colTemplate) => {
@@ -301,8 +405,8 @@ export function createDemoWorkspaceState(): DemoWorkspaceState {
           id: taskTemplate.id,
           boardId: boardTemplate.id,
           columnId: colTemplate.id,
-          title: taskTemplate.title,
-          description: taskTemplate.description,
+          title: taskTemplate.title[locale],
+          description: taskTemplate.description ? taskTemplate.description[locale] : null,
           priority: taskTemplate.priority,
           position: taskPosition,
           assigneeId: taskTemplate.assigneeId,
@@ -313,7 +417,7 @@ export function createDemoWorkspaceState(): DemoWorkspaceState {
       return {
         id: colTemplate.id,
         boardId: boardTemplate.id,
-        name: colTemplate.name,
+        name: colTemplate.name[locale],
         position: colPosition,
         tasks,
       };
@@ -322,7 +426,7 @@ export function createDemoWorkspaceState(): DemoWorkspaceState {
     return {
       id: boardTemplate.id,
       workspaceId: DEMO_WORKSPACE_ID,
-      title: boardTemplate.title,
+      title: boardTemplate.title[locale],
       columns,
     };
   });
@@ -330,7 +434,14 @@ export function createDemoWorkspaceState(): DemoWorkspaceState {
   const commentsByTaskId: Record<string, TaskCommentItem[]> = {};
   for (const comment of DEMO_COMMENTS_SEED) {
     const existing = commentsByTaskId[comment.taskId] ?? [];
-    existing.push({ ...comment });
+    existing.push({
+      id: comment.id,
+      taskId: comment.taskId,
+      authorId: comment.authorId,
+      authorEmail: comment.authorEmail,
+      body: comment.body[locale],
+      createdAt: comment.createdAt,
+    });
     commentsByTaskId[comment.taskId] = existing;
   }
 
@@ -338,7 +449,7 @@ export function createDemoWorkspaceState(): DemoWorkspaceState {
     version: 1,
     workspace: {
       id: DEMO_WORKSPACE_ID,
-      name: DEMO_WORKSPACE_NAME,
+      name: locale === "km" ? DEMO_WORKSPACE_NAME : DEMO_WORKSPACE_NAME_EN,
       slug: DEMO_WORKSPACE_SLUG,
     },
     members: DEMO_MEMBERS.map((member) => ({ ...member })),
@@ -363,7 +474,7 @@ const uuidSchema = z.uuid("Owner user ID must be a valid UUID.");
  */
 export function buildDatabaseSeedPayload(ownerUserId: string): DatabaseSeedPayload {
   const validOwnerId = uuidSchema.parse(ownerUserId);
-  const demo = createDemoWorkspaceState();
+  const demo = createDemoWorkspaceState("km");
 
   const workspace: NewWorkspace = {
     id: demo.workspace.id,

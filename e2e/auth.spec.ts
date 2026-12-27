@@ -9,39 +9,39 @@ test.describe("Phase 1 authentication routes and guards", () => {
 
     await page.goto("/workspaces");
     await expect(page).toHaveURL(/\/login\?next=%2Fworkspaces/);
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
-  test("login form validates invalid email and short password", async ({ page }) => {
+  test("login form validates invalid email and short password in Khmer", async ({ page }) => {
     const pageErrors: Error[] = [];
     page.on("pageerror", (error) => {
       pageErrors.push(error);
     });
 
     await page.goto("/login");
-    await page.getByLabel("Email").fill("not-an-email");
-    await page.getByLabel("Password").fill("123");
-    await page.getByRole("button", { name: "Sign in" }).click();
+    await page.getByLabel("អ៊ីមែល").fill("not-an-email");
+    await page.getByLabel("ពាក្យសម្ងាត់").fill("123");
+    await page.getByRole("button", { name: "ចូលប្រើប្រាស់" }).click();
 
-    await expect(page.getByText("Enter a valid email address.")).toBeVisible();
-    await expect(page.getByText("Password must be at least 8 characters.")).toBeVisible();
+    await expect(page.getByText("សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលឱ្យបានត្រឹមត្រូវ។")).toBeVisible();
+    await expect(page.getByText("ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ។")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
-  test("register form validates mismatched passwords", async ({ page }) => {
+  test("register form validates mismatched passwords in Khmer", async ({ page }) => {
     const pageErrors: Error[] = [];
     page.on("pageerror", (error) => {
       pageErrors.push(error);
     });
 
     await page.goto("/register");
-    await page.getByLabel("Email").fill("test@example.com");
-    await page.getByLabel("Password", { exact: true }).fill("password123");
-    await page.getByLabel("Confirm password").fill("password999");
-    await page.getByRole("button", { name: "Create account" }).click();
+    await page.getByLabel("អ៊ីមែល").fill("test@example.com");
+    await page.getByLabel("ពាក្យសម្ងាត់", { exact: true }).fill("password123");
+    await page.getByLabel("បញ្ជាក់ពាក្យសម្ងាត់").fill("password999");
+    await page.getByRole("button", { name: "បង្កើតគណនី" }).click();
 
-    await expect(page.getByText("Passwords do not match.")).toBeVisible();
+    await expect(page.getByText("ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 
@@ -52,13 +52,13 @@ test.describe("Phase 1 authentication routes and guards", () => {
     });
 
     await page.goto("/");
-    await page.getByRole("link", { name: "Sign in" }).click();
+    await page.getByRole("link", { name: "ចូលប្រើប្រាស់" }).click();
     await expect(page).toHaveURL(/\/login/);
-    await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
 
-    await page.getByRole("link", { name: "Create one" }).click();
+    await page.getByRole("link", { name: "បង្កើតថ្មី" }).click();
     await expect(page).toHaveURL(/\/register/);
-    await expect(page.getByRole("heading", { name: "Create account" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "បង្កើតគណនី" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
 });
