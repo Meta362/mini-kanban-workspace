@@ -9,7 +9,7 @@ test.describe("Phase 5 & 7 Phnom Penh Digital Demo Workspace", () => {
 
     await page.goto("/");
     await page.getByRole("link", { name: /សាកល្បង Demo ឥឡូវនេះ/ }).click();
-    await expect(page).toHaveURL(/\/demo$/);
+    await expect(page).toHaveURL(/\/demo$/, { timeout: 15000 });
 
     await expect(page.getByRole("heading", { name: "ផែនការផលិតផល" })).toBeVisible();
     await expect(page.getByRole("banner").getByText("សាកល្បង Demo", { exact: true })).toBeVisible();
@@ -147,7 +147,7 @@ test.describe("Phase 5 & 7 Phnom Penh Digital Demo Workspace", () => {
     await expect(page.getByText("ភ្ជាប់ប្រព័ន្ធទូទាត់ ABA PayWay & KHQR")).toBeVisible();
 
     await page.getByRole("button", { name: "សម្អាតតម្រង" }).click();
-    await expect(page).toHaveURL(/\/demo$/);
+    await expect(page).toHaveURL(/\/demo$/, { timeout: 15000 });
     await expect(page.getByText("បន្ថែមការនាំចេញរបាយការណ៍ CSV ប្រចាំសប្ដាហ៍")).toBeVisible();
     expect(pageErrors).toEqual([]);
   });

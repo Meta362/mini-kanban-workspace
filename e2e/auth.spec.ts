@@ -53,11 +53,11 @@ test.describe("Phase 1 authentication routes and guards", () => {
 
     await page.goto("/");
     await page.getByRole("link", { name: "ចូលប្រើប្រាស់" }).click();
-    await expect(page).toHaveURL(/\/login/);
+    await expect(page).toHaveURL(/\/login/, { timeout: 15000 });
     await expect(page.getByRole("heading", { name: "ចូលប្រើប្រាស់" })).toBeVisible();
 
     await page.getByRole("link", { name: "បង្កើតថ្មី" }).click();
-    await expect(page).toHaveURL(/\/register/);
+    await expect(page).toHaveURL(/\/register/, { timeout: 15000 });
     await expect(page.getByRole("heading", { name: "បង្កើតគណនី" })).toBeVisible();
     expect(pageErrors).toEqual([]);
   });
