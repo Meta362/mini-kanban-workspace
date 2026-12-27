@@ -17,15 +17,18 @@ const globalForDb = globalThis as typeof globalThis & {
 };
 
 /**
- * Computes conservative Postgres connection pool settings for serverless production
- * isolates (max 1 connection per isolate) vs local Next.js HMR development.
+ * Computes bounded Postgres connection pool settings.
+ * Uses max: 5 in production too so concurrent Promise.all queries do not
+ * pipeline onto a single connection, which Supabase Transaction Pooler (:6543)
+ * rejects/times out.
  */
 export function getPostgresPoolConfig(
   nodeEnv: string | undefined = process.env.NODE_ENV
 ): PostgresPoolConfig {
+  void nodeEnv;
   return {
     prepare: false,
-    max: nodeEnv === "production" ? 1 : 5,
+    max: 5,
     idle_timeout: 20,
     connect_timeout: 10,
   };

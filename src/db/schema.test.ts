@@ -83,10 +83,10 @@ describe("Drizzle database schema", () => {
 });
 
 describe("getPostgresPoolConfig", () => {
-  it("caps production serverless isolates to a single prepared-free connection", () => {
+  it("uses a bounded prepared-free pool of 5 in production for Supabase Transaction Pooler", () => {
     expect(getPostgresPoolConfig("production")).toEqual({
       prepare: false,
-      max: 1,
+      max: 5,
       idle_timeout: 20,
       connect_timeout: 10,
     });
