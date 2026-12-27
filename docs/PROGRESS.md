@@ -4,8 +4,8 @@
 
 ## Current Status
 
-- **Active Phase:** Phase 6 Completed ($0 CI/CD & Production Hardening)
-- **Last Verified:** `npm run verify` exited `0` (Prettier, ESLint, `next typegen && tsc --noEmit`, Vitest 73/73, `next build`, Playwright 17/17) + `CI=1 npm run test:e2e` 17/17 + `drizzle-kit check`
+- **Active Phase:** Phase 6 Completed — CI badge added to `README.md`; `db:push`, `db:seed`, and Live Demo URL awaiting `.env.local` and Vercel URL
+- **Last Verified:** `npm run verify` exited `0` (Prettier, ESLint, `next typegen && tsc --noEmit`, Vitest 73/73, `next build`, Playwright 17/17)
 
 ## Completed
 

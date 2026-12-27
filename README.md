@@ -1,5 +1,7 @@
 # Mini Kanban Workspace
 
+[![CI](https://github.com/Meta362/mini-kanban-workspace/actions/workflows/ci.yml/badge.svg)](https://github.com/Meta362/mini-kanban-workspace/actions/workflows/ci.yml)
+
 A minimal, production-quality **Trello / Linear-style Kanban Workspace** built with **$0 open-source and free-tier** tools (Next.js App Router, TypeScript, Tailwind CSS, Drizzle ORM, Supabase Auth + PostgreSQL RLS, and Vercel Hobby).
 
 - **Try Demo Workspace (No Sign-Up Required):** Launch `/demo` from the landing page to test drag-and-drop, URL-synced filters, keyboard shortcuts (`C`, `/`, `Esc`), task detail editing, comments CRUD, and live RBAC role switching (`owner`, `admin`, `member`, `viewer`) persisted in `localStorage`.
